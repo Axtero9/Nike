@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nike Air Max — Blue Spectrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --white: #FFFFFF;
+    --grey: #F5F5F7;
+    --blue: #0047AB;
+    --blue-light: #3B7DD8;
+    --blue-glow: rgba(0,71,171,0.3);
+    --navy: #001B4E;
+    --text: #0A0A0A;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --mono: 'Space Mono', monospace;
+    --display: 'Barlow Condensed', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: auto; overflow-x: hidden; }
+
+  body {
+    font-family: var(--display);
+    background: #fff;
+    color: var(--text);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    touch-action: pan-y;
+    transition: background 0.5s var(--ease), color 0.5s var(--ease);
+  }
+
+  body.blueprint {
+    background: #001B4E !important;
+    color: #7EC8E3 !important;
+    --white: #001B4E;
+    --grey: #002266;
+    --text: #7EC8E3;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 150px;
+  }
+
+  /* ── PRELOADER ── */
+  #preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    transition: opacity 0.8s var(--ease), visibility 0.8s;
+  }
+
+  #preloader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-shoe-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+  }
+
+  .loader-shoe-svg {
+    width: 200px;
+    height: 200px;
+  }
+
+  .wire-shoe {
+    fill: none;
+    stroke: #0047AB;
+    stroke-width: 1;
+    stroke-dasharray: 800;
+    stroke-dashoffset: 800;
+    animation: drawShoe 1s ease forwards;
+  }
+
+  @keyframes drawShoe {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .liquid-fill {
+    fill: #0047AB;
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 1.5s var(--ease);
+  }
+
+  .loader-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: #0047AB;
+    text-transform: uppercase;
+  }
+
+  .loader-bar-wrap {
+    width: 160px;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .loader-bar {
+    position: absolute;
+    left: 0; top: 0;
+    height: 100%;
+    background: #0047AB;
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px #0047AB;
+  }
+
+  .loader-wordmark {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 48px;
+    letter-spacing: -0.02em;
+    color: #fff;
+    line-height: 1;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--blue);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.15s var(--ease), opacity 0.3s;
+    display: none;
+  }
+
+  /* ── HERO / STICKY SEQUENCE ── */
+  #sticky-wrap {
+    position: relative;
+    height: 600vh;
+  }
+
+  #sticky-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: #fff;
+    transition: background 1.5s var(--ease);
+  }
+
+  body.blueprint #sticky-stage {
+    background: #001B4E;
+  }
+
+  /* BG color shift layer */
+  #bg-shift {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #fff 0%, #E0F2FE 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s var(--ease);
+  }
+
+  /* Ghost NIKE text */
+  #ghost-nike {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(80px, 28vw, 180px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,71,171,0.08);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1;
+    transition: color 0.5s;
+    will-change: letter-spacing, opacity;
+  }
+
+  body.blueprint #ghost-nike {
+    -webkit-text-stroke-color: rgba(126,200,227,0.15);
+  }
+
+  /* Canvas */
+  #shoe-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+
+  /* Scroll overlays */
+  .scroll-overlay {
+    position: absolute;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease);
+    will-change: opacity, transform;
+  }
+
+  /* Stage 1: AIR EVOLVED */
+  #overlay-1 {
+    top: 12%;
+    left: 0; right: 0;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  #overlay-1 .tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  #overlay-1 h1 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(60px, 22vw, 140px);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  body.blueprint #overlay-1 h1 { color: #7EC8E3; }
+
+  /* Stage 2: BREATHABILITY */
+  #overlay-2 {
+    top: 22%;
+    left: 16px;
+    max-width: 180px;
+  }
+
+  #overlay-2 .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,71,171,0.08);
+    border: 1px solid rgba(0,71,171,0.2);
+    border-radius: 100px;
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+
+  #overlay-2 .pill-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--blue);
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  #overlay-2 .pill span {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.2em;
+    color: var(--blue);
+    text-transform: uppercase;
+  }
+
+  #overlay-2 h3 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  body.blueprint #overlay-2 h3 { color: #7EC8E3; }
+
+  /* Leader lines container */
+  #leader-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .leader-line path {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 0.6;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    transition: stroke-dashoffset 0.8s var(--ease);
+  }
+
+  .leader-label {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.2em;
+    color: var(--blue);
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease) 0.6s;
+    white-space: nowrap;
+  }
+
+  /* Stage 3: Air Unit card */
+  #overlay-3 {
+    bottom: 28%;
+    right: 14px;
+    max-width: 170px;
+  }
+
+  .glass-card {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(20px) saturate(1.8);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 32px rgba(0,71,171,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  body.blueprint .glass-card {
+    background: rgba(0,27,78,0.7);
+    border-color: rgba(126,200,227,0.2);
+  }
+
+  .glass-card .card-tag {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.25em;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .glass-card h4 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 20px;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  body.blueprint .glass-card h4 { color: #7EC8E3; }
+
+  .glass-card p {
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.6;
+    color: #666;
+    letter-spacing: 0.05em;
+  }
+
+  body.blueprint .glass-card p { color: #7EC8E3; opacity: 0.7; }
+
+  .air-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(0,71,171,0.18) 0%, transparent 70%);
+    transition: opacity 1.2s var(--ease);
+    animation: glowPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  .air-glow.active { opacity: 1; }
+
+  /* Stage 4: Reassembly */
+  #overlay-4 {
+    bottom: 18%;
+    left: 0; right: 0;
+    text-align: center;
+  }
+
+  #overlay-4 .snap-text {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(48px, 16vw, 90px);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    color: var(--blue);
+    line-height: 0.95;
+  }
+
+  /* Stage 5: Final */
+  #overlay-5 {
+    bottom: 8%;
+    left: 0; right: 0;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  #overlay-5 .sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Speed blur */
+  #shoe-canvas.speed-blur {
+    filter: blur(3px);
+    transition: filter 0s;
+  }
+
+  /* Scroll indicator */
+  #scroll-hint {
+    position: absolute;
+    bottom: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 1;
+    transition: opacity 0.5s;
+  }
+
+  #scroll-hint span {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.3em;
+    color: var(--blue);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--blue), transparent);
+    animation: scrollBounce 1.6s ease-in-out infinite;
+  }
+
+  @keyframes scrollBounce {
+    0%,100% { transform: scaleY(1) translateY(0); opacity: 1; }
+    50% { transform: scaleY(0.5) translateY(8px); opacity: 0.4; }
+  }
+
+  /* ── BENTO SECTION ── */
+  #bento {
+    position: relative;
+    z-index: 10;
+    background: var(--grey);
+    padding: 0 16px 80px;
+    transition: background 0.5s var(--ease);
+  }
+
+  body.blueprint #bento { background: #001040; }
+
+  .bento-header {
+    padding: 60px 0 32px;
+  }
+
+  .bento-header .eyebrow {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .bento-header h2 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(48px, 16vw, 80px);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  body.blueprint .bento-header h2 { color: #7EC8E3; }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .bento-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    clip-path: inset(50% 50%);
+    transition: background 0.5s var(--ease);
+    position: relative;
+  }
+
+  body.blueprint .bento-card { background: rgba(0,71,171,0.08); border: 1px solid rgba(126,200,227,0.15); }
+
+  .bento-card.wide { grid-column: 1 / -1; }
+  .bento-card.tall { min-height: 240px; }
+  .bento-card.short { min-height: 140px; }
+
+  .bento-card-inner {
+    padding: 20px 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .bento-card .bc-tag {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.25em;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .bento-card h3 {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(22px, 7vw, 34px);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  body.blueprint .bento-card h3 { color: #7EC8E3; }
+
+  .bento-card p {
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 1.7;
+    color: #777;
+    letter-spacing: 0.05em;
+  }
+
+  body.blueprint .bento-card p { color: #7EC8E3; opacity: 0.6; }
+
+  .bc-stat {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(44px, 14vw, 72px);
+    color: var(--blue);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .bc-bar {
+    width: 100%;
+    height: 2px;
+    background: rgba(0,71,171,0.1);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .bc-bar-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.2s var(--ease) 0.3s;
+    box-shadow: 0 0 6px var(--blue);
+  }
+
+  .bento-card .color-swatch {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.08);
+  }
+
+  /* Blue gradient card */
+  .bento-card.blue-card {
+    background: linear-gradient(135deg, #0047AB, #1A65D8);
+  }
+
+  .bento-card.blue-card h3, .bento-card.blue-card p, .bento-card.blue-card .bc-tag {
+    color: #fff !important;
+    opacity: 1;
+  }
+
+  .bento-card.blue-card p { opacity: 0.75 !important; }
+
+  /* CTA */
+  #cta-section {
+    padding: 40px 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cta-price {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(52px, 18vw, 100px);
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -0.03em;
+  }
+
+  body.blueprint .cta-price { color: #7EC8E3; }
+
+  .cta-price span { color: var(--blue); }
+
+  #buy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 20px 28px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 0 0 0 rgba(0,71,171,0.4);
+    transition: transform 0.2s var(--ease), box-shadow 0.3s var(--ease);
+  }
+
+  #buy-btn:active {
+    transform: scale(0.96);
+  }
+
+  #buy-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    pointer-events: none;
+  }
+
+  #buy-btn .btn-arrow {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s var(--ease);
+  }
+
+  #buy-btn:active .btn-arrow { transform: translateX(4px); }
+
+  .secondary-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 18px 28px;
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid rgba(0,0,0,0.12);
+    border-radius: 100px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  body.blueprint .secondary-btn {
+    border-color: rgba(126,200,227,0.3);
+    color: #7EC8E3;
+  }
+
+  .secondary-btn:active { background: rgba(0,71,171,0.06); }
+
+  /* ── NAV ── */
+  #nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    transition: background 0.4s var(--ease), backdrop-filter 0.4s;
+  }
+
+  #nav.scrolled {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  body.blueprint #nav.scrolled {
+    background: rgba(0,27,78,0.9);
+  }
+
+  .nav-logo {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    transition: color 0.5s;
+  }
+
+  body.blueprint .nav-logo { color: #7EC8E3; }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Blueprint toggle */
+  #blueprint-btn {
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.2em;
+    color: var(--blue);
+    text-transform: uppercase;
+    border: 1px solid var(--blue);
+    border-radius: 100px;
+    padding: 5px 10px;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #blueprint-btn.active {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  /* Sound toggle */
+  #sound-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.3s;
+  }
+
+  body.blueprint #sound-btn { border-color: rgba(126,200,227,0.3); }
+
+  #sound-btn svg { width: 12px; height: 12px; }
+
+  /* Touch ripple */
+  .touch-ripple {
+    position: fixed;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    border: 1px solid var(--blue);
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 1;
+    transform: scale(0);
+    animation: rippleOut 0.6s var(--ease) forwards;
+  }
+
+  @keyframes rippleOut {
+    to { transform: scale(1); opacity: 0; }
+  }
+
+  /* Progress bar */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--blue);
+    z-index: 9999;
+    box-shadow: 0 0 6px var(--blue);
+    transition: width 0.1s linear;
+  }
+
+  /* Footer */
+  #footer {
+    padding: 40px 20px 32px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: background 0.5s;
+  }
+
+  body.blueprint #footer { background: #000820; }
+
+  .footer-logo {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 52px;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .footer-meta {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: #444;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 2;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: #555;
+    text-decoration: none;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* Haptic snap flash */
+  #snap-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,71,171,0.12);
+    pointer-events: none;
+    z-index: 9990;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+
+  #snap-flash.flash { opacity: 1; }
+
+  /* ── SHOE PARTS CSS ANIMATION FALLBACK ── */
+  .shoe-part {
+    position: absolute;
+    border-radius: 8px;
+    background: var(--blue);
+    opacity: 0.8;
+  }
+
+  /* Mobile tap area label */
+  #tap-hint {
+    position: absolute;
+    bottom: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.25em;
+    color: var(--blue);
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    text-align: center;
+  }
+
+  /* Shoe illustration for canvas */
+  .shoe-svg-wrap {
+    position: absolute;
+    width: 85%;
+    max-width: 340px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    filter: drop-shadow(0 20px 60px rgba(0,71,171,0.2));
+    will-change: transform, filter;
+    transition: filter 0.3s var(--ease);
+  }
+
+  body.blueprint .shoe-svg-wrap {
+    filter: invert(1) hue-rotate(180deg) drop-shadow(0 20px 40px rgba(0,200,255,0.3));
+  }
+
+  .shoe-svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Sole, midsole, upper parts for explosion */
+  .part-upper, .part-midsole, .part-sole, .part-air {
+    position: absolute;
+    width: 100%;
+    transition: transform 0.8s var(--ease), opacity 0.6s var(--ease);
+    will-change: transform;
+  }
+
+  @keyframes partFloat {
+    0%,100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .part-floating {
+    animation: partFloat 3s ease-in-out infinite;
+  }
+
+  .part-air-glow {
+    filter: drop-shadow(0 0 12px #0047AB) drop-shadow(0 0 30px rgba(0,71,171,0.5));
+    animation: airGlow 2s ease-in-out infinite;
+  }
+
+  @keyframes airGlow {
+    0%,100% { filter: drop-shadow(0 0 8px #0047AB) drop-shadow(0 0 20px rgba(0,71,171,0.4)); }
+    50% { filter: drop-shadow(0 0 20px #0047AB) drop-shadow(0 0 50px rgba(0,71,171,0.7)); }
+  }
+
+  /* Tilt wrapper */
+  #tilt-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    transition: transform 0.3s var(--ease);
+    will-change: transform;
+  }
+
+  /* Stage number */
+  #stage-num {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(0,71,171,0.3);
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="loader-wordmark">NIKE</div>
+  <div class="loader-shoe-wrap">
+    <svg class="loader-shoe-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Wireframe shoe outline -->
+      <path class="wire-shoe" d="M20,130 Q30,90 60,80 Q80,72 110,75 Q140,78 160,85 Q175,90 178,105 Q180,118 170,128 Q155,138 130,140 Q100,142 70,140 Q40,138 20,130 Z"/>
+      <path class="wire-shoe" style="animation-delay:0.2s;stroke-dasharray:200;stroke-dashoffset:200" d="M60,80 Q70,55 90,50 Q110,45 130,52 Q148,58 155,70 Q160,78 160,85"/>
+      <path class="wire-shoe" style="animation-delay:0.4s;stroke-dasharray:120;stroke-dashoffset:120" d="M90,140 L85,155 Q83,162 90,162 L150,160 Q158,158 160,150 L160,140"/>
+      <!-- Air unit -->
+      <rect class="wire-shoe" style="animation-delay:0.6s;stroke-dasharray:80;stroke-dashoffset:80;stroke:#0A72EE" x="110" y="130" width="50" height="15" rx="7"/>
+      <!-- Fill -->
+      <clipPath id="shoeClip">
+        <path d="M20,130 Q30,90 60,80 Q80,72 110,75 Q140,78 160,85 Q175,90 178,105 Q180,118 170,128 Q155,138 130,140 Q100,142 70,140 Q40,138 20,130 Z"/>
+      </clipPath>
+      <rect id="liquid-fill" x="20" y="145" width="160" height="0" fill="#0047AB" opacity="0.15" clip-path="url(#shoeClip)"/>
+    </svg>
+  </div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar" id="loader-bar"></div>
+  </div>
+  <div class="loader-pct" id="loader-pct">LOADING — 0%</div>
+</div>
+
+<!-- Snap flash -->
+<div id="snap-flash"></div>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Nav -->
+<nav id="nav">
+  <div class="nav-logo">NIKE</div>
+  <div class="nav-actions">
+    <button id="blueprint-btn">Blueprint</button>
+    <button id="sound-btn" title="Sound">
+      <svg id="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- STICKY SCROLL SEQUENCE -->
+<section id="sticky-wrap">
+  <div id="sticky-stage">
+    <!-- Background color shift -->
+    <div id="bg-shift"></div>
+
+    <!-- Air glow -->
+    <div class="air-glow" id="air-glow"></div>
+
+    <!-- Ghost NIKE text -->
+    <div id="ghost-nike">NIKE</div>
+
+    <!-- Tilt wrapper for gyro effect -->
+    <div id="tilt-wrap">
+      <!-- Main shoe illustration -->
+      <div class="shoe-svg-wrap" id="shoe-wrap">
+        <svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" id="shoe-svg">
+          <!-- SOLE -->
+          <g id="part-sole" style="transform-origin:50% 90%">
+            <!-- Outer sole -->
+            <ellipse cx="250" cy="292" rx="170" ry="18" fill="#1a1a1a"/>
+            <path d="M80,290 Q90,310 110,312 L380,308 Q400,306 418,290 Q405,295 250,298 Z" fill="#111"/>
+            <!-- Traction lines -->
+            <line x1="120" y1="293" x2="160" y2="293" stroke="#333" stroke-width="2"/>
+            <line x1="175" y1="293" x2="215" y2="293" stroke="#333" stroke-width="2"/>
+            <line x1="230" y1="293" x2="270" y2="293" stroke="#333" stroke-width="2"/>
+            <line x1="285" y1="293" x2="325" y2="293" stroke="#333" stroke-width="2"/>
+            <line x1="340" y1="293" x2="375" y2="293" stroke="#333" stroke-width="2"/>
+          </g>
+
+          <!-- MIDSOLE / AIR UNIT -->
+          <g id="part-midsole" style="transform-origin:50% 80%">
+            <!-- White midsole -->
+            <path d="M82,265 Q85,240 100,235 L390,232 Q408,234 416,258 Q415,272 400,276 L108,278 Q88,276 82,265 Z" fill="#E8E8E8"/>
+            <!-- Air unit window -->
+            <rect x="290" y="245" width="100" height="26" rx="13" fill="none" stroke="#0047AB" stroke-width="2" opacity="0.6"/>
+            <!-- Air bubbles -->
+            <ellipse cx="310" cy="258" rx="12" ry="10" fill="#0047AB" opacity="0.7"/>
+            <ellipse cx="335" cy="258" rx="12" ry="10" fill="#0A72EE" opacity="0.7"/>
+            <ellipse cx="360" cy="258" rx="12" ry="10" fill="#0047AB" opacity="0.7"/>
+            <ellipse cx="375" cy="258" rx="8" ry="8" fill="#3B7DD8" opacity="0.6"/>
+            <!-- Midsole detail -->
+            <path d="M100,252 Q180,248 260,250" stroke="#ccc" stroke-width="1" fill="none"/>
+          </g>
+
+          <!-- UPPER SHOE -->
+          <g id="part-upper" style="transform-origin:50% 50%">
+            <!-- Main upper body -->
+            <path d="M85,262 Q80,200 100,155 Q120,110 170,90 Q200,78 240,76 Q275,75 310,82 Q350,90 375,112 Q400,132 410,162 Q415,190 412,228 L388,232 Q370,180 340,158 Q305,132 260,128 Q215,130 185,150 Q155,168 140,200 Q128,228 120,258 Z" fill="#F0F0F0"/>
+            <!-- Mesh overlay -->
+            <path d="M140,200 Q155,168 185,150 Q215,130 260,128 Q305,132 340,158 Q370,180 388,232 L360,232 Q340,190 310,172 Q275,155 240,155 Q205,158 180,175 Q158,192 150,225 Z" fill="white" opacity="0.5"/>
+            <!-- Mesh texture lines -->
+            <line x1="200" y1="155" x2="190" y2="235" stroke="#ddd" stroke-width="1"/>
+            <line x1="230" y1="150" x2="220" y2="235" stroke="#ddd" stroke-width="1"/>
+            <line x1="260" y1="148" x2="252" y2="235" stroke="#ddd" stroke-width="1"/>
+            <line x1="290" y1="152" x2="284" y2="235" stroke="#ddd" stroke-width="1"/>
+            <line x1="320" y1="162" x2="316" y2="235" stroke="#ddd" stroke-width="1"/>
+            <line x1="160" y1="195" x2="380" y2="195" stroke="#ddd" stroke-width="1"/>
+            <line x1="152" y1="215" x2="385" y2="215" stroke="#ddd" stroke-width="1"/>
+            <!-- Swoosh! -->
+            <path d="M130,200 Q180,155 260,148 Q310,145 360,165 Q320,165 270,172 Q210,182 160,210 Z" fill="#0047AB" opacity="0.9"/>
+            <!-- Toe box -->
+            <path d="M85,262 Q80,200 100,155 Q115,125 140,105 Q120,138 112,185 Q108,220 112,258 Z" fill="#E5E5E5"/>
+            <!-- Heel counter -->
+            <path d="M388,232 Q412,228 415,198 Q416,168 400,140 Q385,118 370,108 Q390,132 402,162 Q408,190 405,228 Z" fill="#E0E0E0"/>
+            <!-- Laces -->
+            <line x1="190" y1="118" x2="310" y2="118" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <line x1="185" y1="130" x2="305" y2="130" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <line x1="182" y1="142" x2="302" y2="142" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <!-- Tongue -->
+            <path d="M218,76 Q240,72 262,76 L268,120 Q248,116 232,120 Z" fill="#EBEBEB"/>
+            <!-- Brand tab -->
+            <circle cx="395" cy="190" r="6" fill="#0047AB" opacity="0.9"/>
+          </g>
+
+          <!-- INNER CUSHION / INSOLE -->
+          <g id="part-insole" style="transform-origin:50% 50%">
+            <ellipse cx="240" cy="245" rx="140" ry="10" fill="#E8E8E8" opacity="0.6"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stage label -->
+    <div id="stage-num">AIR MAX — BLUE SPECTRUM</div>
+
+    <!-- Overlay 1: AIR EVOLVED -->
+    <div class="scroll-overlay" id="overlay-1">
+      <div class="tag">NIKE AIR MAX — 2024</div>
+      <h1>AIR<br>EVOLVED</h1>
+    </div>
+
+    <!-- Overlay 2: BREATHABILITY -->
+    <div class="scroll-overlay" id="overlay-2">
+      <div class="pill">
+        <div class="pill-dot"></div>
+        <span>LIVE</span>
+      </div>
+      <h3>ENGINEERED<br>BREATHABILITY</h3>
+    </div>
+
+    <!-- Leader lines SVG -->
+    <svg id="leader-lines" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:0">
+      <line class="leader-line-el" x1="50" y1="280" x2="130" y2="360" stroke="#0047AB" stroke-width="0.6" stroke-dasharray="120" stroke-dashoffset="120"/>
+      <line class="leader-line-el" x1="330" y1="340" x2="260" y2="400" stroke="#0047AB" stroke-width="0.6" stroke-dasharray="100" stroke-dashoffset="100"/>
+      <line class="leader-line-el" x1="195" y1="230" x2="195" y2="310" stroke="#0047AB" stroke-width="0.6" stroke-dasharray="80" stroke-dashoffset="80"/>
+      <circle cx="50" cy="280" r="3" fill="#0047AB" opacity="0"/>
+      <circle cx="330" cy="340" r="3" fill="#0047AB" opacity="0"/>
+      <circle cx="195" cy="230" r="3" fill="#0047AB" opacity="0"/>
+    </svg>
+    <!-- Leader labels -->
+    <div class="leader-label" id="label-1" style="top:30%;left:4%">MESH UPPER</div>
+    <div class="leader-label" id="label-2" style="top:40%;right:4%">AIR UNIT</div>
+    <div class="leader-label" id="label-3" style="top:24%;left:50%;transform:translateX(-50%)">CUSHION CORE</div>
+
+    <!-- Overlay 3: NITROGEN CARD -->
+    <div class="scroll-overlay" id="overlay-3">
+      <div class="glass-card">
+        <div class="card-tag">INNOVATION</div>
+        <h4>NITROGEN-<br>INFUSED AIR</h4>
+        <p>35% more responsive cushioning. Each bubble pressurized at 25 PSI.</p>
+      </div>
+    </div>
+
+    <!-- Overlay 4: REASSEMBLY -->
+    <div class="scroll-overlay" id="overlay-4">
+      <div class="snap-text">SNAP<br>BACK</div>
+    </div>
+
+    <!-- Overlay 5: Final reveal hint -->
+    <div class="scroll-overlay" id="overlay-5">
+      <div class="sub">BLUE SPECTRUM EDITION</div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div id="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO GRID -->
+<section id="bento">
+  <div class="bento-header">
+    <div class="eyebrow">SPECIFICATIONS</div>
+    <h2>BUILT<br>DIFFERENT</h2>
+  </div>
+
+  <div class="bento-grid">
+    <!-- Card 1: Wide blue -->
+    <div class="bento-card wide blue-card">
+      <div class="bento-card-inner">
+        <div>
+          <span class="bc-tag">COLORWAY</span>
+          <h3>BLUE SPECTRUM</h3>
+          <p>Electric Cobalt meets Cloud White in a gradient that shifts with every step.</p>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch" style="background:#0047AB"></div>
+          <div class="swatch" style="background:#3B7DD8"></div>
+          <div class="swatch" style="background:#7EC8E3"></div>
+          <div class="swatch" style="background:#E0F2FE"></div>
+          <div class="swatch" style="background:#FFFFFF;border-color:rgba(255,255,255,0.5)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Weight stat -->
+    <div class="bento-card short">
+      <div class="bento-card-inner">
+        <span class="bc-tag">WEIGHT</span>
+        <div class="bc-stat">218g</div>
+        <div class="bc-bar"><div class="bc-bar-fill" data-width="40%"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 3: Cushion -->
+    <div class="bento-card short">
+      <div class="bento-card-inner">
+        <span class="bc-tag">CUSHION</span>
+        <div class="bc-stat">+35%</div>
+        <div class="bc-bar"><div class="bc-bar-fill" data-width="75%"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 4: Tall feature -->
+    <div class="bento-card tall">
+      <div class="bento-card-inner">
+        <div>
+          <span class="bc-tag">AIR UNIT</span>
+          <h3>MAX AIR 360°</h3>
+          <p>Full-length visible air cushioning. Nitrogen-pressurized for maximum energy return on every stride.</p>
+        </div>
+        <div class="bc-bar" style="margin-top:auto"><div class="bc-bar-fill" data-width="90%"></div></div>
+      </div>
+    </div>
+
+    <!-- Card 5: Tall feature -->
+    <div class="bento-card tall">
+      <div class="bento-card-inner">
+        <div>
+          <span class="bc-tag">UPPER</span>
+          <h3>FLY-KNIT MESH</h3>
+          <p>14,000 interlocking fibers. Breathes like a second skin. Zero break-in period.</p>
+        </div>
+        <div style="margin-top:auto;font-family:var(--mono);font-size:8px;color:#0047AB;letter-spacing:0.2em;text-transform:uppercase">14K FIBERS</div>
+      </div>
+    </div>
+
+    <!-- Card 6: Wide limited -->
+    <div class="bento-card wide" style="background:linear-gradient(135deg,#0A0A0A,#1a1a2e)">
+      <div class="bento-card-inner">
+        <span class="bc-tag" style="color:#0047AB">LIMITED EDITION</span>
+        <h3 style="color:#fff">ONLY 500<br>PAIRS</h3>
+        <p style="color:#555">Global release. One colorway. Zero restocks.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div id="cta-section">
+    <div class="cta-price"><span>$</span>189</div>
+    <button id="buy-btn" onclick="triggerHaptic()">
+      <span>BUY NOW</span>
+      <div class="btn-arrow">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M2 8L8 2M8 2H4M8 2V6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </button>
+    <button class="secondary-btn">ADD TO WISHLIST</button>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer id="footer">
+  <div class="footer-logo">NIKE</div>
+  <div class="footer-meta">
+    AIR MAX BLUE SPECTRUM<br>
+    LIMITED EDITION — 2024<br>
+    JUST DO IT.
+  </div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Sitemap</a>
+    <a href="#">Careers</a>
+  </div>
+</footer>
+
+<script>
+// ── GSAP SETUP ──
+gsap.registerPlugin(ScrollTrigger);
+
+// ── PRELOADER ──
+let loadPct = 0;
+const loaderBar = document.getElementById('loader-bar');
+const loaderPct = document.getElementById('loader-pct');
+const liquidFill = document.getElementById('liquid-fill');
+const preloader = document.getElementById('preloader');
+
+function updateLoader(pct) {
+  loadPct = pct;
+  loaderBar.style.width = pct + '%';
+  loaderPct.textContent = `LOADING — ${Math.round(pct)}%`;
+  // Liquid fill from bottom
+  const fillH = pct * 1.3;
+  const y = 145 - fillH;
+  liquidFill.setAttribute('y', Math.max(20, y).toString());
+  liquidFill.setAttribute('height', fillH.toString());
+  liquidFill.setAttribute('opacity', (0.1 + pct/100 * 0.5).toString());
+}
+
+// Simulate loading progress
+let fakeLoad = 0;
+const loadInterval = setInterval(() => {
+  fakeLoad += Math.random() * 18 + 4;
+  if(fakeLoad >= 100) {
+    fakeLoad = 100;
+    clearInterval(loadInterval);
+    updateLoader(100);
+    // Burst effect
+    setTimeout(() => {
+      gsap.to(preloader, { opacity: 0, duration: 0.7, ease: 'power2.inOut', onComplete: () => {
+        preloader.classList.add('hidden');
+        initAnimations();
+      }});
+    }, 500);
+  } else {
+    updateLoader(fakeLoad);
+  }
+}, 120);
+
+// ── SHOE PART ELEMENTS ──
+const partSole = document.getElementById('part-sole');
+const partMidsole = document.getElementById('part-midsole');
+const partUpper = document.getElementById('part-upper');
+const partInsole = document.getElementById('part-insole');
+const shoeWrap = document.getElementById('shoe-wrap');
+const shoeSvg = document.getElementById('shoe-svg');
+
+// ── GHOST NIKE TEXT ──
+const ghostNike = document.getElementById('ghost-nike');
+// ── OVERLAYS ──
+const ov1 = document.getElementById('overlay-1');
+const ov2 = document.getElementById('overlay-2');
+const ov3 = document.getElementById('overlay-3');
+const ov4 = document.getElementById('overlay-4');
+const ov5 = document.getElementById('overlay-5');
+const scrollHint = document.getElementById('scroll-hint');
+const leaderLines = document.getElementById('leader-lines');
+const label1 = document.getElementById('label-1');
+const label2 = document.getElementById('label-2');
+const label3 = document.getElementById('label-3');
+const airGlow = document.getElementById('air-glow');
+const bgShift = document.getElementById('bg-shift');
+const progressBar = document.getElementById('progress-bar');
+const nav = document.getElementById('nav');
+const stickyStage = document.getElementById('sticky-stage');
+const tiltWrap = document.getElementById('tilt-wrap');
+
+// Initial states
+gsap.set([partSole, partMidsole, partUpper, partInsole], { y: 0, x: 0, scale: 1, opacity: 1 });
+gsap.set([ov1, ov2, ov3, ov4, ov5], { opacity: 0, y: 20 });
+gsap.set(scrollHint, { opacity: 1 });
+
+// ── DEVICE MOTION / TILT ──
+let tiltX = 0, tiltY = 0;
+let motionEnabled = false;
+
+// Touch-based tilt for mobile
+let lastTouchX = 0, lastTouchY = 0;
+document.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  const dx = (t.clientX - window.innerWidth/2) / (window.innerWidth/2);
+  const dy = (t.clientY - window.innerHeight/2) / (window.innerHeight/2);
+  tiltX = dy * 5;
+  tiltY = dx * -5;
+}, { passive: true });
+
+// Gyroscope
+if(window.DeviceOrientationEvent) {
+  window.addEventListener('deviceorientation', e => {
+    if(e.beta !== null) {
+      tiltX = Math.max(-5, Math.min(5, (e.beta - 45) * 0.2));
+      tiltY = Math.max(-5, Math.min(5, e.gamma * 0.2));
+      motionEnabled = true;
+    }
+  });
+}
+
+// Tilt loop
+gsap.ticker.add(() => {
+  const tx = tiltX * 0.1;
+  const ty = tiltY * 0.1;
+  tiltWrap.style.transform = `rotateX(${tx}deg) rotateY(${ty}deg)`;
+});
+
+// ── SCROLL VELOCITY TRACKING ──
+let lastScrollY = 0, scrollVelocity = 0, blurTimeout;
+
+function trackScrollVelocity() {
+  const curr = window.scrollY;
+  scrollVelocity = Math.abs(curr - lastScrollY);
+  lastScrollY = curr;
+
+  if(scrollVelocity > 40) {
+    shoeWrap.style.filter = `blur(${Math.min(scrollVelocity / 15, 4)}px)`;
+    clearTimeout(blurTimeout);
+    blurTimeout = setTimeout(() => {
+      shoeWrap.style.filter = '';
+    }, 200);
+  }
+}
+
+window.addEventListener('scroll', trackScrollVelocity, { passive: true });
+
+// ── BLUEPRINT MODE ──
+const blueprintBtn = document.getElementById('blueprint-btn');
+let isBlueprint = false;
+blueprintBtn.addEventListener('click', () => {
+  isBlueprint = !isBlueprint;
+  document.body.classList.toggle('blueprint', isBlueprint);
+  blueprintBtn.classList.toggle('active', isBlueprint);
+  blueprintBtn.textContent = isBlueprint ? 'Normal' : 'Blueprint';
+});
+
+// ── SOUND ──
+let soundOn = false;
+const soundBtn = document.getElementById('sound-btn');
+let audioCtx;
+
+function initAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playSnapSound() {
+  if(!soundOn || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + 0.15);
+}
+
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  if(soundOn && !audioCtx) initAudio();
+  soundBtn.querySelector('svg').style.color = soundOn ? '#0047AB' : 'currentColor';
+});
+
+// ── TOUCH RIPPLE ──
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  const ripple = document.createElement('div');
+  ripple.className = 'touch-ripple';
+  ripple.style.left = (t.clientX - 30) + 'px';
+  ripple.style.top = (t.clientY - 30) + 'px';
+  document.body.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 700);
+}, { passive: true });
+
+// ── HAPTIC ──
+function triggerHaptic() {
+  if('vibrate' in navigator) navigator.vibrate([30, 20, 80]);
+}
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+// ── MAIN ANIMATION INIT ──
+function initAnimations() {
+  const stickyWrap = document.getElementById('sticky-wrap');
+  const total = stickyWrap.scrollHeight - window.innerHeight;
+
+  // GSAP ScrollTrigger main timeline
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#sticky-wrap',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1.5,
+      onUpdate: self => {
+        const p = self.progress;
+        // Progress bar
+        progressBar.style.width = (p * 100) + '%';
+        // BG color shift
+        bgShift.style.opacity = p;
+        // Ghost NIKE letter-spacing
+        const ls = 0.05 + p * 0.4;
+        ghostNike.style.letterSpacing = ls + 'em';
+        ghostNike.style.opacity = Math.max(0.03, 0.15 - p * 0.12);
+
+        // Scroll hint fade
+        if(p > 0.08) gsap.set(scrollHint, { opacity: 0 });
+        else gsap.set(scrollHint, { opacity: 1 });
+
+        // ── STAGE 1 (0–15%): AIR EVOLVED ──
+        if(p >= 0 && p <= 0.15) {
+          const s1 = p / 0.15;
+          gsap.set(ov1, { opacity: s1 > 0.2 ? Math.min(1, (s1-0.2)/0.4) : 0, y: 20 - s1 * 20 });
+          gsap.set([ov2, ov3, ov4, ov5], { opacity: 0 });
+          gsap.set([partSole, partMidsole, partUpper], { y: 0, x: 0, scale: 1, opacity: 1 });
+          airGlow.classList.remove('active');
+          leaderLines.style.opacity = 0;
+          gsap.set([label1, label2, label3], { opacity: 0 });
+        }
+
+        // ── STAGE 2 (20–40%): EXPLOSION ──
+        if(p >= 0.18 && p <= 0.42) {
+          const s2 = (p - 0.18) / 0.24;
+          const explode = Math.min(1, s2);
+          gsap.set(ov1, { opacity: 0 });
+          gsap.set(ov2, { opacity: Math.min(1, s2 * 2), y: 0 });
+          gsap.set([ov3, ov4, ov5], { opacity: 0 });
+
+          // Explode parts
+          gsap.set(partSole, { y: explode * 50, scale: 0.95 + explode * 0.05 });
+          gsap.set(partMidsole, { y: explode * 20, x: explode * -5 });
+          gsap.set(partUpper, { y: explode * -45, x: explode * 8 });
+          gsap.set(partInsole, { y: explode * -15, opacity: Math.max(0, 1 - explode) });
+
+          // Leader lines
+          const lineOpacity = Math.min(1, (s2 - 0.3) / 0.4);
+          leaderLines.style.opacity = Math.max(0, lineOpacity);
+          document.querySelectorAll('.leader-line-el').forEach((el, i) => {
+            const dashOffset = 120 - lineOpacity * 120;
+            el.setAttribute('stroke-dashoffset', dashOffset);
+            el.setAttribute('opacity', lineOpacity);
+          });
+          document.querySelectorAll('circle').forEach(c => {
+            c.setAttribute('opacity', lineOpacity);
+          });
+          gsap.set([label1, label2, label3], { opacity: lineOpacity > 0.5 ? 1 : 0 });
+          airGlow.classList.remove('active');
+        }
+
+        // ── STAGE 3 (45–65%): AIR CORE ──
+        if(p >= 0.42 && p <= 0.68) {
+          const s3 = (p - 0.42) / 0.26;
+          gsap.set([ov1, ov2, ov4, ov5], { opacity: 0 });
+          gsap.set(ov3, { opacity: Math.min(1, s3 * 2), y: 10 - s3 * 10 });
+
+          // Shoe zooms slightly
+          gsap.set(shoeWrap, { scale: 1 + s3 * 0.12 });
+
+          // Parts still exploded
+          gsap.set(partSole, { y: 50, scale: 1 });
+          gsap.set(partMidsole, { y: 20, x: -5 });
+          gsap.set(partUpper, { y: -45, x: 8 });
+
+          // Air glow
+          if(s3 > 0.3) airGlow.classList.add('active');
+
+          leaderLines.style.opacity = Math.max(0, 1 - s3 * 2);
+          gsap.set([label1, label2, label3], { opacity: 0 });
+        }
+
+        // ── STAGE 4 (70–90%): REASSEMBLY ──
+        if(p >= 0.68 && p <= 0.92) {
+          const s4 = (p - 0.68) / 0.24;
+          gsap.set([ov1, ov2, ov3], { opacity: 0 });
+          gsap.set(ov4, { opacity: Math.min(1, s4 * 3) > 0.5 ? Math.max(0, 1 - (s4 - 0.5) * 4) : Math.min(1, s4 * 3), y: 0 });
+          gsap.set(ov5, { opacity: 0 });
+
+          // Reassemble
+          const ease = 1 - Math.pow(1 - s4, 3);
+          gsap.set(partSole, { y: 50 - ease * 50, scale: 1 });
+          gsap.set(partMidsole, { y: 20 - ease * 20, x: -5 + ease * 5 });
+          gsap.set(partUpper, { y: -45 + ease * 45, x: 8 - ease * 8 });
+          gsap.set(shoeWrap, { scale: 1 + 0.12 - ease * 0.12 });
+
+          // Snap effect at ~85%
+          if(p > 0.84 && p < 0.86) {
+            const snapFlash = document.getElementById('snap-flash');
+            snapFlash.classList.add('flash');
+            setTimeout(() => snapFlash.classList.remove('flash'), 120);
+            if(soundOn) playSnapSound();
+            if('vibrate' in navigator) navigator.vibrate(25);
+          }
+
+          airGlow.classList.remove('active');
+          leaderLines.style.opacity = 0;
+        }
+
+        // ── STAGE 5 (92–100%): FINAL ──
+        if(p >= 0.90) {
+          const s5 = (p - 0.90) / 0.10;
+          gsap.set([ov1, ov2, ov3, ov4], { opacity: 0 });
+          gsap.set(ov5, { opacity: Math.min(1, s5 * 3), y: 0 });
+          gsap.set([partSole, partMidsole, partUpper, partInsole], { y: 0, x: 0, scale: 1, opacity: 1 });
+          gsap.set(shoeWrap, { scale: 1 });
+        }
+      }
+    }
+  });
+
+  // ── BENTO GRID: CLIP-PATH UNFOLD ──
+  const bentoCards = document.querySelectorAll('.bento-card');
+  bentoCards.forEach((card, i) => {
+    gsap.to(card, {
+      clipPath: 'inset(0% 0%)',
+      duration: 0.8,
+      ease: 'power3.out',
+      delay: i * 0.08,
+      scrollTrigger: {
+        trigger: card,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
+        onEnter: () => {
+          // Animate bar fills
+          card.querySelectorAll('.bc-bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.width || '60%';
+          });
+        }
+      }
+    });
+  });
+
+  // Bento header
+  gsap.fromTo('.bento-header h2',
+    { opacity: 0, y: 40, clipPath: 'inset(100% 0% 0% 0%)' },
+    { opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.bento-header', start: 'top 85%' }
+    }
+  );
+
+  // CTA
+  gsap.fromTo('#cta-section',
+    { opacity: 0, y: 30 },
+    { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+      scrollTrigger: { trigger: '#cta-section', start: 'top 90%' }
+    }
+  );
+
+  // Buy button pulse
+  gsap.to('#buy-btn', {
+    boxShadow: '0 0 0 12px rgba(0,71,171,0)',
+    duration: 1.2,
+    repeat: -1,
+    ease: 'power2.out',
+    delay: 2
+  });
+}
+
+// ── BUY BUTTON RIPPLE ──
+document.getElementById('buy-btn').addEventListener('touchstart', function(e) {
+  triggerHaptic();
+  this.style.transform = 'scale(0.96)';
+  setTimeout(() => this.style.transform = '', 200);
+}, { passive: true });
+
+// ── FOOTER APPEAR ──
+gsap.fromTo('#footer',
+  { opacity: 0, y: 20 },
+  { opacity: 1, y: 0, duration: 0.8,
+    scrollTrigger: { trigger: '#footer', start: 'top 95%' }
+  }
+);
+
+// ── PREVENT ZOOM ON DOUBLE TAP ──
+let lastTap = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if(now - lastTap < 300) e.preventDefault();
+  lastTap = now;
+}, { passive: false });
+</script>
+</body>
+</html>
